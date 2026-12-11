@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>منيو QR + طلبات واتساب — للمطاعم والكافيهات</title>
+<meta name="description" content="منيو إلكتروني بكود QR على كل ترابيزة، والطلبات بتوصلك على واتساب مكتوب فيها الأصناف والإجمالي ورقم الترابيزة. ١٠٠٠ جنيه تركيب + ٢٠٠ جنيه شهريًا.">
+<meta name="theme-color" content="#B4402F">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FFF8F1;
+  --bg-2:#FDEFE3;
+  --card:#FFFFFF;
+  --ink:#2E211C;
+  --muted:#7B6A5F;
+  --brand:#B4402F;
+  --brand-2:#8E3123;
+  --amber:#E4923C;
+  --line:#F1E3D6;
+  --wa:#1FA855;
+  --wa-2:#178F46;
+  --radius:18px;
+  --shadow:0 6px 18px rgba(94,49,26,.07);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  line-height:1.65;
+  font-size:16px;
+}
+img{max-width:100%}
+a{color:var(--brand);text-decoration:none}
+button{font-family:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+
+/* ---------- top bar ---------- */
+.topbar{
+  position:sticky;top:0;z-index:30;
+  background:rgba(255,248,241,.94);
+  backdrop-filter:saturate(1.4) blur(8px);
+  border-bottom:1px solid var(--line);
+  padding:10px 16px 12px;
+}
+.topbar-in{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.brand{flex:1;min-width:0}
+.brand h1{
+  margin:0;font-size:21px;font-weight:800;color:var(--brand-2);letter-spacing:-.2px;line-height:1.2;
+}
+.brand p{margin:2px 0 0;font-size:12.5px;color:var(--muted);font-weight:600}
+.table-badge{
+  flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;
+  background:#FBE7DC;border:1px solid #F2CDB9;color:var(--brand-2);
+  border-radius:999px;padding:7px 13px;font-size:13.5px;font-weight:700;white-space:nowrap;
+}
+.table-badge .dot{width:7px;height:7px;border-radius:50%;background:var(--brand)}
+
+/* ---------- category chips ---------- */
+.cats{
+  position:sticky;top:64px;z-index:25;background:var(--bg);
+  border-bottom:1px solid var(--line);
+  overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+}
+.cats::-webkit-scrollbar{display:none}
+.cats-in{display:flex;gap:8px;padding:10px 16px;max-width:760px;margin:0 auto;width:max-content;min-width:100%}
+.chip{
+  border:1px solid var(--line);background:#fff;color:var(--muted);
+  border-radius:999px;padding:7px 15px;font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer;
+  transition:.15s;
+}
+.chip:active{transform:scale(.97)}
+.chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+
+/* ---------- sections ---------- */
+main{padding:6px 0 8px}
+.sec{padding:18px 0 6px}
+.sec h2{
+  font-size:19px;font-weight:800;margin:0 0 2px;display:flex;align-items:center;gap:8px;scroll-margin-top:130px;
+}
+.sec h2::after{content:"";flex:1;height:1px;background:var(--line)}
+.sec .note{margin:0 0 12px;font-size:13px;color:var(--muted)}
+.list{display:grid;gap:10px}
+.item{
+  display:flex;align-items:center;gap:12px;
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:13px 14px;box-shadow:var(--shadow);
+}
+.item .txt{flex:1;min-width:0}
+.item .nm{font-weight:700;font-size:16px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.item .ds{font-size:12.5px;color:var(--muted);margin-top:1px}
+.item .pr{font-weight:800;color:var(--brand-2);font-size:15px;white-space:nowrap}
+.add{
+  flex:0 0 auto;width:42px;height:42px;border-radius:14px;border:none;
+  background:linear-gradient(160deg,var(--brand),var(--brand-2));color:#fff;
+  font-size:24px;line-height:1;font-weight:400;cursor:pointer;
+  display:grid;place-items:center;box-shadow:0 4px 10px rgba(180,64,47,.28);
+}
+.add:active{transform:scale(.94)}
+.stepper{display:flex;align-items:center;gap:4px;background:#FBEDE3;border-radius:14px;padding:4px}
+.stepper button{
+  width:34px;height:34px;border-radius:10px;border:none;background:#fff;color:var(--brand-2);
+  font-size:19px;font-weight:700;cursor:pointer;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.06)
+}
+.stepper .q{min-width:26px;text-align:center;font-weight:800;color:var(--brand-2)}
+
+/* ---------- cart bar ---------- */
+.cartbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:40;
+  padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,rgba(255,248,241,0),rgba(255,248,241,.92) 38%);
+  transform:translateY(120%);transition:transform .22s ease;
+}
+.cartbar.show{transform:none}
+.cartbar button{
+  width:100%;max-width:760px;margin:0 auto;display:flex;align-items:center;gap:10px;
+  background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;border:none;
+  border-radius:16px;padding:13px 16px;font-size:16px;font-weight:800;cursor:pointer;
+  box-shadow:0 8px 22px rgba(142,49,35,.32)
+}
+.cartbar .cnt{
+  background:rgba(255,255,255,.22);border-radius:10px;min-width:30px;height:26px;
+  display:grid;place-items:center;font-size:14px;padding:0 6px
+}
+.cartbar .lbl{flex:1;text-align:right}
+.cartbar .tot{font-size:16px}
+
+/* ---------- sheet ---------- */
+.overlay{
+  position:fixed;inset:0;background:rgba(46,33,28,.42);z-index:50;opacity:0;transition:opacity .2s;
+}
+.overlay.show{opacity:1}
+.sheet{
+  position:fixed;left:0;right:0;bottom:0;z-index:60;
+  background:var(--bg);border-radius:22px 22px 0 0;box-shadow:0 -10px 30px rgba(46,33,28,.18);
+  max-height:88vh;display:flex;flex-direction:column;
+  transform:translateY(101%);transition:transform .24s ease;
+  padding-bottom:calc(14px + env(safe-area-inset-bottom));
+}
+.sheet.show{transform:none}
+.sheet-head{display:flex;align-items:center;padding:14px 16px 6px}
+.sheet-head h2{margin:0;font-size:18px;font-weight:800;flex:1}
+.x{border:none;background:#FBE7DC;color:var(--brand-2);width:34px;height:34px;border-radius:50%;font-size:20px;line-height:1;cursor:pointer}
+.sheet-body{overflow-y:auto;padding:4px 16px 0;-webkit-overflow-scrolling:touch}
+.sheet .inner{max-width:760px;margin:0 auto;width:100%}
+.row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:none}
+.row .nm{flex:1;font-weight:700;font-size:15px}
+.row .nm small{display:block;font-weight:600;color:var(--muted);font-size:12.5px}
+.notes-label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:12px 0 5px}
+textarea{
+  width:100%;border:1px solid var(--line);border-radius:14px;padding:11px 13px;font-family:inherit;
+  font-size:15px;background:#fff;color:var(--ink);resize:none
+}
+textarea:focus,input:focus{outline:2px solid #F2CDB9;outline-offset:1px}
+.sum{display:flex;align-items:center;justify-content:space-between;padding:14px 0 10px;font-size:17px}
+.sum strong{font-size:20px;color:var(--brand-2)}
+.wa-btn{
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  background:var(--wa);color:#fff;border:none;border-radius:16px;padding:15px;font-size:17px;
+  font-weight:800;width:100%;cursor:pointer;box-shadow:0 8px 20px rgba(31,168,85,.28)
+}
+.wa-btn.dis{background:#D9D2CC;box-shadow:none;color:#fff;pointer-events:none}
+.hint{font-size:12px;color:var(--muted);text-align:center;margin:9px 0 0}
+.empty{text-align:center;color:var(--muted);padding:26px 0;font-size:14px}
+
+/* ---------- footer ---------- */
+footer{padding:26px 16px 40px;text-align:center;color:var(--muted);font-size:12.5px}
+footer a{font-weight:700}
+
+/* ---------- QR page ---------- */
+.page-head{padding:18px 0 6px}
+.page-head h1{font-size:22px;font-weight:800;margin:0;color:var(--brand-2)}
+.page-head p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.field{margin:16px 0 6px}
+.field label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:6px}
+.field .row-in{display:flex;gap:8px}
+.field input{
+  flex:1;min-width:0;border:1px solid var(--line);border-radius:14px;padding:12px 13px;
+  font-family:inherit;font-size:14px;background:#fff;color:var(--ink);direction:ltr;text-align:left
+}
+.btn{
+  border:none;border-radius:14px;padding:12px 16px;font-size:15px;font-weight:800;cursor:pointer;
+  background:linear-gradient(160deg,var(--brand),var(--brand-2));color:#fff;white-space:nowrap
+}
+.btn.ghost{background:#fff;color:var(--brand-2);border:1px solid var(--line)}
+.qr-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:16px 0 30px}
+@media(min-width:560px){.qr-grid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:760px){.qr-grid{grid-template-columns:repeat(4,1fr)}}
+.qr-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center;box-shadow:var(--shadow)}
+.qr-card .tno{font-weight:800;color:var(--brand-2);font-size:15px;margin-bottom:8px}
+.qr-card canvas{width:100%;height:auto;display:block;border-radius:8px;image-rendering:pixelated}
+.qr-card .url{font-size:10.5px;color:var(--muted);direction:ltr;text-align:center;word-break:break-all;margin:8px 0 8px;line-height:1.35}
+.qr-card button{
+  width:100%;border:1px solid var(--line);background:#FBE7DC;color:var(--brand-2);
+  border-radius:11px;padding:8px;font-size:13px;font-weight:800;cursor:pointer
+}
+.tools-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+@media print{
+  .topbar,.cats,.cartbar,.no-print,footer{display:none!important}
+  body{background:#fff}
+  .qr-grid{grid-template-columns:repeat(3,1fr);gap:10px}
+  .qr-card{box-shadow:none;break-inside:avoid;page-break-inside:avoid}
+  .qr-card button{display:none}
+  .wrap{padding:0}
+}
+
+/* ---------- product page ---------- */
+.hero{padding:26px 0 6px;text-align:center}
+.tagpill{
+  display:inline-block;background:#FBE7DC;color:var(--brand-2);border:1px solid #F2CDB9;
+  border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;margin-bottom:14px
+}
+.hero h1{font-size:30px;line-height:1.25;margin:0 0 10px;font-weight:800;color:var(--brand-2);letter-spacing:-.4px}
+.hero .lead{font-size:17px;color:#4A352C;margin:0 auto;max-width:560px;font-weight:600}
+.cta-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:20px 0 8px}
+.cta{
+  display:inline-flex;align-items:center;gap:8px;background:var(--wa);color:#fff;border-radius:14px;
+  padding:14px 22px;font-weight:800;font-size:16px;box-shadow:0 8px 20px rgba(31,168,85,.28)
+}
+.cta.alt{background:#fff;color:var(--brand-2);border:1px solid var(--line);box-shadow:var(--shadow)}
+.block{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;margin:16px 0;box-shadow:var(--shadow)}
+.block h2{margin:0 0 12px;font-size:19px;font-weight:800;color:var(--brand-2)}
+.ticks{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.ticks li{display:flex;gap:10px;font-size:15px;line-height:1.6}
+.ticks .tick{
+  flex:0 0 auto;width:24px;height:24px;border-radius:50%;background:#EAF6EE;color:#1E8A46;
+  display:grid;place-items:center;font-size:14px;font-weight:800;margin-top:2px
+}
+.price-card{
+  background:linear-gradient(150deg,#B4402F,#8E3123);color:#fff;border-radius:20px;padding:22px;
+  text-align:center;box-shadow:0 12px 30px rgba(142,49,35,.25)
+}
+.price-card .plabel{font-size:14px;opacity:.9;font-weight:600}
+.price-card .big{font-size:38px;font-weight:800;line-height:1.2;margin:2px 0 0}
+.price-card .big small{font-size:16px;font-weight:700;opacity:.9}
+.price-card .sub{font-size:15px;margin-top:6px;opacity:.95}
+.price-card .sep{height:1px;background:rgba(255,255,255,.22);margin:16px 0}
+.steps{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;gap:14px}
+.steps li{counter-increment:s;display:flex;gap:12px;font-size:15px;line-height:1.6}
+.steps li::before{
+  content:counter(s,arabic-indic);flex:0 0 auto;width:30px;height:30px;border-radius:10px;
+  background:#FBE7DC;color:var(--brand-2);display:grid;place-items:center;font-weight:800;font-size:15px
+}
+.faq h3{font-size:15px;margin:14px 0 4px;font-weight:800}
+.faq p{margin:0;font-size:14px;color:#4A352C}
+.note-small{font-size:12.5px;color:var(--muted);text-align:center;margin:12px 0 0}
+
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <h1>منيو QR + طلبات واتساب</h1>
+      <p>للمطاعم والكافيهات</p>
+    </div>
+    <a class="table-badge" href="index.html">منيو تجريبي</a>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <span class="tagpill">للمطاعم والكافيهات في مصر</span>
+    <h1>المنيو على كود QR،<br>والأوردر على واتساب</h1>
+    <p class="lead">الزبون يمسح الكود، يختار من المنيو، والأوردر يوصلك واتساب مكتوب فيه الأصناف والإجمالي ورقم الترابيزة. من غير تطبيق ومن غير رسوم على الطلب.</p>
+    <div class="cta-row">
+      <a class="cta" id="waProduct" href="https://wa.me/201558288143">كلمني واتساب</a>
+      <a class="cta alt" href="index.html">شوف منيو تجريبي</a>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>المشكلة اللي بيحلها</h2>
+    <ul class="ticks">
+      <li><span class="tick">✓</span><span>المنيو الورق بيتقطع وبيتوسّخ، وكل تغيير في السعر معناه طبعة جديدة بفلوس.</span></li>
+      <li><span class="tick">✓</span><span>الويتر بيكتب الأوردر بالورقة والقلم، وبعدين يتلخبط أو ينسى صنف.</span></li>
+      <li><span class="tick">✓</span><span>الزبون بيقعد يستنى حد ياخد طلبه، وده بيقلل الطلبات في وقت الزحمة.</span></li>
+    </ul>
+  </section>
+
+  <section class="block">
+    <h2>المحل هياخد إيه</h2>
+    <ul class="ticks">
+      <li><span class="tick">١</span><span>منيو إلكتروني باسم المحل ولوجو وألوانه، بيتفتح على موبايل الزبون في ثانية.</span></li>
+      <li><span class="tick">٢</span><span>كود QR لكل ترابيزة جاهز للطباعة (من ١ لـ ٢٠، وأكتر لو حبيت).</span></li>
+      <li><span class="tick">٣</span><span>الزبون يختار الأصناف ويعدّل الكميات، والسلة بتحسب الإجمالي لوحدها.</span></li>
+      <li><span class="tick">٤</span><span>الأوردر بيوصلك على واتساب المحل: الأصناف، الكميات، الإجمالي، ورقم الترابيزة.</span></li>
+      <li><span class="tick">٥</span><span>تعديل الأسعار والأصناف في أي وقت من غير طباعة جديدة.</span></li>
+      <li><span class="tick">٦</span><span>شغال على أي موبايل، من غير تطبيق يتنزّل ومن غير حساب للزبون.</span></li>
+    </ul>
+  </section>
+
+  <section class="price-card">
+    <div class="plabel">السعر</div>
+    <div class="big">١٠٠٠ <small>جنيه</small></div>
+    <div class="sub">تركيب وتجهيز المنيو والأكواد — مرة واحدة</div>
+    <div class="sep"></div>
+    <div class="plabel">بعد كده</div>
+    <div class="big">٢٠٠ <small>جنيه / شهر</small></div>
+    <div class="sub">استضافة ومتابعة وتعديلات في الأسعار والمنيو</div>
+  </section>
+
+  <section class="block">
+    <h2>خطوات الشغل</h2>
+    <ol class="steps">
+      <li><span>تكلمني واتساب وتقولي نوع المحل وعدد الترابيزات.</span></li>
+      <li><span>تبعتلي الاسم واللوجو والمنيو والأسعار (صورة من المنيو القديم كفاية).</span></li>
+      <li><span>أجهزلك المنيو والأكواد في ٤٨ ساعة، وتبعتها جاهزة للطباعة.</span></li>
+      <li><span>نجربها مع أول ترابيزة، وأي تعديل في الأسعار أو الأصناف ببلاش في أول شهر.</span></li>
+    </ol>
+  </section>
+
+  <section class="block faq">
+    <h2>أسئلة بتتكرر</h2>
+    <h3>الزبون محتاج نت؟</h3>
+    <p>أي نت بسيط على الموبايل كفاية، أو واي فاي المحل. المنيو خفيف وبيفتح بسرعة.</p>
+    <h3>الأوردر بيوصل إزاي؟</h3>
+    <p>رسالة واتساب جاهزة على رقم المحل، فيها كل الأصناف والإجمالي ورقم الترابيزة. مفيش تطبيق ولا لوحة تحكم تتعلمها.</p>
+    <h3>ينفع أغيّر الأصناف والأسعار؟</h3>
+    <p>أيوه، في أي وقت. تبعتلي التعديل وأنا بنفذه، والتغيير بيظهر للزبون فورًا.</p>
+  </section>
+
+  <div class="cta-row">
+    <a class="cta" id="waProduct2" href="https://wa.me/201558288143">كلمني واتساب</a>
+  </div>
+  <p class="note-small">العرض للتركيب الأول — السعر شامل تجهيز المنيو وأكواد الترابيزات.</p>
+
+</main>
+
+<footer>
+  <p>منيو QR + طلبات واتساب · أسيوط · واتساب ٠١٠١٥٥٨٢٨٨١٤٣</p>
+</footer>
+
+<script>
+(function () {
+  var msg = 'السلام عليكم، عايز أعرف تفاصيل منيو QR + طلبات واتساب للمطعم';
+  var href = 'https://wa.me/201558288143?text=' + encodeURIComponent(msg);
+  ['waProduct', 'waProduct2'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) el.setAttribute('href', href);
+  });
+})();
+</script>
+</body>
+</html>
