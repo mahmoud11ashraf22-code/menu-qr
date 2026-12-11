@@ -609,7 +609,9 @@ footer a{font-weight:700}
 
   /* ---------- boot ---------- */
   loadCart();
-  Object.keys(cart).forEach(paintSlot);
+  MENU.forEach(function (sec) {
+    sec.items.forEach(function (it) { paintSlot(it.id); });
+  });
   paintCart();
 })();
 
