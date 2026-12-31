@@ -289,7 +289,7 @@ footer a{font-weight:700}
 
 <div class="overlay" id="overlay"></div>
 
-<section class="sheet" id="sheet" aria-label="سلة الطلب" aria-hidden="true">
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="سلة الطلب" aria-hidden="true" inert>
   <div class="sheet-head inner">
     <h2>سلة الطلب</h2>
     <button class="x" type="button" id="closeCart" aria-label="اقفل السلة">×</button>
@@ -514,6 +514,9 @@ footer a{font-weight:700}
   var sumTotal = document.getElementById('sumTotal');
   var waBtn = document.getElementById('waBtn');
   var notesEl = document.getElementById('notes');
+  var openCartBtn = document.getElementById('openCart');
+  var closeCartBtn = document.getElementById('closeCart');
+  var lastSheetFocus = null;
 
   function paintCart() {
     var c = count();
@@ -581,17 +584,25 @@ footer a{font-weight:700}
   }
 
   function openSheet() {
+    lastSheetFocus = document.activeElement;
+    if (!lastSheetFocus || lastSheetFocus === document.body) lastSheetFocus = openCartBtn;
+    sheet.removeAttribute('inert');
     sheet.classList.add('show');
     sheet.setAttribute('aria-hidden', 'false');
     overlay.classList.add('show');
     overlay.style.display = 'block';
     document.body.style.overflow = 'hidden';
+    closeCartBtn.focus();
   }
   function closeSheet() {
     sheet.classList.remove('show');
     sheet.setAttribute('aria-hidden', 'true');
+    sheet.setAttribute('inert', '');
     overlay.classList.remove('show');
     document.body.style.overflow = '';
+    var focusTarget = count() > 0 ? lastSheetFocus : menuEl.querySelector('[data-add],[data-minus],[data-plus]');
+    if (focusTarget && document.contains(focusTarget)) focusTarget.focus();
+    lastSheetFocus = null;
     setTimeout(function () { if (!overlay.classList.contains('show')) overlay.style.display = 'none'; }, 220);
   }
 
@@ -609,9 +620,31 @@ footer a{font-weight:700}
     }
   });
 
-  document.getElementById('openCart').addEventListener('click', openSheet);
-  document.getElementById('closeCart').addEventListener('click', closeSheet);
+  openCartBtn.addEventListener('click', openSheet);
+  closeCartBtn.addEventListener('click', closeSheet);
   overlay.addEventListener('click', closeSheet);
+  document.addEventListener('keydown', function (e) {
+    if (!sheet.classList.contains('show')) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeSheet();
+      return;
+    }
+    if (e.key !== 'Tab') return;
+    var focusables = sheet.querySelectorAll('a[href]:not([tabindex="-1"]),button:not([disabled]),input:not([disabled]),textarea:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])');
+    var first = focusables[0];
+    var last = focusables[focusables.length - 1];
+    if (!first || !last) {
+      e.preventDefault();
+      closeCartBtn.focus();
+    } else if (e.shiftKey && (document.activeElement === first || !sheet.contains(document.activeElement))) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && (document.activeElement === last || !sheet.contains(document.activeElement))) {
+      e.preventDefault();
+      first.focus();
+    }
+  });
   notesEl.addEventListener('input', function () { if (count() > 0) waBtn.setAttribute('href', waLink()); });
   waBtn.addEventListener('click', function (e) {
     if (count() === 0) { e.preventDefault(); return; }
