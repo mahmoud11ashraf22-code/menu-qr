@@ -300,7 +300,7 @@ footer a{font-weight:700}
       <label class="notes-label" for="notes">ملاحظات على الطلب (اختياري)</label>
       <textarea id="notes" rows="2" placeholder="مثال: بدون شطة، زيادة دقة"></textarea>
       <div class="sum"><span>الإجمالي</span><strong id="sumTotal">٠ ج.م</strong></div>
-      <a class="wa-btn dis" id="waBtn" href="#" target="_blank" rel="noopener">اطلب على واتساب</a>
+      <a class="wa-btn dis" id="waBtn" href="#" aria-disabled="true" tabindex="-1" target="_blank" rel="noopener">اطلب على واتساب</a>
       <p class="hint">هيفتح واتساب برسالة فيها الأوردر كامل — ابعت الرسالة وبس.</p>
     </div>
   </div>
@@ -524,7 +524,15 @@ footer a{font-weight:700}
     sumTotal.textContent = money(t);
     paintSheet(c, t);
     waBtn.classList.toggle('dis', c === 0);
-    if (c > 0) { waBtn.setAttribute('href', waLink()); }
+    if (c > 0) {
+      waBtn.setAttribute('href', waLink());
+      waBtn.removeAttribute('aria-disabled');
+      waBtn.removeAttribute('tabindex');
+    } else {
+      waBtn.setAttribute('href', '#');
+      waBtn.setAttribute('aria-disabled', 'true');
+      waBtn.setAttribute('tabindex', '-1');
+    }
   }
 
   function paintSheet(c, t) {
