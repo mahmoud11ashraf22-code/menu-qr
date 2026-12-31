@@ -189,6 +189,7 @@ footer a{font-weight:700}
 }
 .btn.ghost{background:#fff;color:var(--brand-2);border:1px solid var(--line)}
 .qr-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:16px 0 30px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 @media(min-width:560px){.qr-grid{grid-template-columns:repeat(3,1fr)}}
 @media(min-width:760px){.qr-grid{grid-template-columns:repeat(4,1fr)}}
 .qr-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center;box-shadow:var(--shadow)}
@@ -199,12 +200,20 @@ footer a{font-weight:700}
   width:100%;border:1px solid var(--line);background:#FBE7DC;color:var(--brand-2);
   border-radius:11px;padding:8px;font-size:13px;font-weight:800;cursor:pointer
 }
+.qr-controls{display:grid;grid-template-columns:minmax(0,1fr) 180px;gap:12px;align-items:end}
+.field input[type=number]{width:100%;min-width:0;border:1px solid var(--line);border-radius:14px;padding:12px 13px;font-family:inherit;font-size:16px;background:#fff;color:var(--ink)}
+.field-help{min-height:26px;margin:8px 2px 0;color:var(--muted);font-size:13px}
+.field-help.error{color:#A12626}
+:focus-visible{outline:3px solid #D06B4F;outline-offset:3px}
+@media(max-width:520px){.qr-controls{grid-template-columns:1fr;gap:4px}.field .row-in{flex-wrap:wrap}.field .row-in input{flex:1 1 100%}.field .row-in .btn{flex:1;min-height:46px}}
 .tools-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 @media print{
   .topbar,.cats,.cartbar,.no-print,footer{display:none!important}
   body{background:#fff}
-  .qr-grid{grid-template-columns:repeat(3,1fr);gap:10px}
-  .qr-card{box-shadow:none;break-inside:avoid;page-break-inside:avoid}
+  .qr-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .qr-card{padding:7px;box-shadow:none;break-inside:avoid;page-break-inside:avoid}
+  .qr-card .tno{font-size:12px;margin-bottom:5px}
+  .qr-card .url{font-size:8px;margin:5px 0 4px}
   .qr-card button{display:none}
   .wrap{padding:0}
 }
@@ -265,17 +274,26 @@ footer a{font-weight:700}
 
 <main class="wrap">
   <div class="page-head no-print">
-    <h1>٢٠ كود جاهزين للطباعة</h1>
-    <p>كل كود بيفتح المنيو على رقم الترابيزة بتاعته. نزّل الصور أو اطبع الصفحة كلها.</p>
+    <h1 id="qrTitle">أكواد QR جاهزة للطباعة</h1>
+    <p>كل كود بيفتح المنيو على رقم الترابيزة بتاعته. اختار العدد، نزّل كل صورة لوحدها أو اطبعهم مرة واحدة.</p>
   </div>
 
   <div class="field no-print">
-    <label for="baseUrl">لينك المنيو</label>
-    <div class="row-in">
-      <input id="baseUrl" type="text" inputmode="url" spellcheck="false" autocomplete="off">
-      <button class="btn" type="button" id="regen">حدّث</button>
+    <div class="qr-controls">
+      <div>
+        <label for="baseUrl">رابط المنيو</label>
+        <div class="row-in">
+          <input id="baseUrl" type="url" inputmode="url" spellcheck="false" autocomplete="url" aria-describedby="qrStatus">
+        </div>
+      </div>
+      <div>
+        <label for="tableCount">عدد الترابيزات (١–٩٩)</label>
+        <input id="tableCount" type="number" min="1" max="99" step="1" value="20" inputmode="numeric" aria-describedby="qrStatus">
+      </div>
     </div>
+    <p class="field-help" id="qrStatus" role="status" aria-live="polite"></p>
     <div class="tools-row">
+      <button class="btn" type="button" id="regen">جهّز الأكواد</button>
       <button class="btn ghost" type="button" id="printBtn">اطبع الصفحة</button>
     </div>
   </div>
@@ -294,21 +312,28 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   var AR = '٠١٢٣٤٥٦٧٨٩';
   function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
 
-  var TABLES = 20;
   var grid = document.getElementById('grid');
   var input = document.getElementById('baseUrl');
+  var countInput = document.getElementById('tableCount');
+  var status = document.getElementById('qrStatus');
+  var title = document.getElementById('qrTitle');
+  var printBtn = document.getElementById('printBtn');
 
   function defaultBase() {
-    // same folder as this page, without the file name
     return new URL('./', location.href).href;
   }
   input.value = defaultBase();
 
   function cleanBase(v) {
     v = (v || '').trim();
-    if (!v) return defaultBase();
-    if (!/^https?:\/\//i.test(v)) v = 'https://' + v;
-    return v;
+    if (!v) v = defaultBase();
+    if (v.slice(0, 2) === '//') v = 'https:' + v;
+    else if (!/^[a-z][a-z0-9+.-]*:/i.test(v)) v = 'https://' + v;
+    var parsed = new URL(v);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') throw new Error('protocol');
+    if (!parsed.hostname || parsed.username || parsed.password) throw new Error('credentials');
+    parsed.searchParams.delete('t');
+    return parsed.href;
   }
 
   function draw(canvas, text, modulePx, quiet) {
@@ -335,8 +360,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   }
 
   function urlFor(base, t) {
-    var sep = base.indexOf('?') >= 0 ? '&' : '?';
-    return base + sep + 't=' + t;
+    var url = new URL(base);
+    url.searchParams.set('t', String(t));
+    return url.href;
   }
 
   function download(card, name, text) {
@@ -352,9 +378,30 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   }
 
   function render() {
-    var base = cleanBase(input.value);
+    input.removeAttribute('aria-invalid');
+    countInput.removeAttribute('aria-invalid');
+    status.classList.remove('error');
     grid.innerHTML = '';
-    for (var t = 1; t <= TABLES; t++) {
+    title.textContent = 'أكواد QR جاهزة للطباعة';
+    printBtn.disabled = true;
+    var count = Number(countInput.value);
+    if (!Number.isInteger(count) || count < 1 || count > 99) {
+      countInput.setAttribute('aria-invalid', 'true');
+      status.classList.add('error');
+      status.textContent = 'اختار عددًا صحيحًا من ١ إلى ٩٩ ترابيزة.';
+      return;
+    }
+    var base;
+    try {
+      base = cleanBase(input.value);
+    } catch (err) {
+      input.setAttribute('aria-invalid', 'true');
+      status.classList.add('error');
+      status.textContent = 'اكتب رابطًا صحيحًا يبدأ بـ https:// أو http://، ومن غير بيانات دخول في الرابط.';
+      return;
+    }
+    var allReady = true;
+    for (var t = 1; t <= count; t++) {
       var url = urlFor(base, t);
       var card = document.createElement('div');
       card.className = 'qr-card';
@@ -365,11 +412,17 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       card.appendChild(tno);
 
       var canvas = document.createElement('canvas');
+      var qrReady = true;
       try {
         draw(canvas, url, 6, 4);
+        canvas.setAttribute('role', 'img');
+        canvas.setAttribute('aria-label', 'كود QR يفتح المنيو على الترابيزة ' + ar(t));
       } catch (err) {
+        qrReady = false;
+        allReady = false;
         canvas = document.createElement('div');
-        canvas.textContent = 'اللينك طويل جدًا';
+        canvas.className = 'field-help error';
+        canvas.textContent = 'الرابط طويل جدًا لإنشاء كود QR.';
       }
       card.appendChild(canvas);
 
@@ -381,11 +434,25 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       var b = document.createElement('button');
       b.type = 'button';
       b.textContent = 'نزّل الصورة';
-      b.setAttribute('data-dl', String(t));
-      b.setAttribute('data-url', url);
+      b.setAttribute('aria-label', 'نزّل كود الترابيزة ' + ar(t));
+      if (qrReady) {
+        b.setAttribute('data-dl', String(t));
+        b.setAttribute('data-url', url);
+      } else {
+        b.disabled = true;
+        b.textContent = 'الرابط طويل جدًا';
+      }
       card.appendChild(b);
 
       grid.appendChild(card);
+    }
+    title.textContent = 'أكواد QR جاهزة للطباعة (' + ar(count) + ')';
+    printBtn.disabled = !allReady;
+    if (allReady) {
+      status.textContent = 'تم تجهيز ' + ar(count) + ' كود. راجع الرابط قبل التنزيل أو الطباعة.';
+    } else {
+      status.classList.add('error');
+      status.textContent = 'بعض الروابط طويلة جدًا لإنشاء كود QR. قصّر الرابط قبل الطباعة.';
     }
   }
 
@@ -397,8 +464,13 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   });
 
   document.getElementById('regen').addEventListener('click', render);
-  input.addEventListener('keydown', function (e) { if (e.key === 'Enter') render(); });
-  document.getElementById('printBtn').addEventListener('click', function () { window.print(); });
+  [input, countInput].forEach(function (field) {
+    field.addEventListener('keydown', function (e) { if (e.key === 'Enter') render(); });
+  });
+  printBtn.addEventListener('click', function () {
+    if (!grid.children.length || printBtn.disabled) return;
+    window.print();
+  });
 
   render();
 })();
