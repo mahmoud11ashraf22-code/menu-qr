@@ -279,7 +279,7 @@ footer a{font-weight:700}
   <p>العنوان: شارع الجمهورية، أسيوط</p>
 </footer>
 
-<div class="cartbar" id="cartbar">
+<div class="cartbar" id="cartbar" aria-hidden="true" inert>
   <button type="button" id="openCart">
     <span class="cnt" id="cbCount">٠</span>
     <span class="lbl">اعرض السلة</span>
@@ -524,6 +524,13 @@ footer a{font-weight:700}
     cbCount.textContent = ar(c);
     cbTotal.textContent = money(t);
     cartbar.classList.toggle('show', c > 0);
+    if (c > 0) {
+      cartbar.removeAttribute('inert');
+      cartbar.setAttribute('aria-hidden', 'false');
+    } else {
+      cartbar.setAttribute('aria-hidden', 'true');
+      cartbar.setAttribute('inert', '');
+    }
     sumTotal.textContent = money(t);
     paintSheet(c, t);
     waBtn.classList.toggle('dis', c === 0);
